@@ -1,3 +1,4 @@
+import { listWorkoutTemplates } from "@/server/services/list-workouts-template";
 import { TRPCError } from "@trpc/server";
 import Fuse from "fuse.js";
 import { z } from "zod";
@@ -160,36 +161,7 @@ export const templateRouter = createTRPCRouter({
   getAll: protectedProcedure.input(templateFiltersSchema).query(async ({ input, ctx }) => {
     const search = input?.search?.trim();
     const tagSlugs = input?.tagSlugs?.map((slug) => slug.trim()).filter(Boolean);
-
-    const templates = await prisma.workoutTemplate.findMany({
-      where: {
-        userId: ctx.userId,
-        ...(tagSlugs && tagSlugs.length > 0
-          ? {
-              tags: {
-                some: {
-                  tag: {
-                    slug: { in: tagSlugs },
-                  },
-                },
-              },
-            }
-          : {}),
-      },
-      orderBy: { createdAt: "desc" },
-      include: {
-        exercises: {
-          include: {
-            exercise: true,
-          },
-          orderBy: [{ group: "asc" }, { order: "asc" }],
-        },
-        tags: {
-          include: { tag: true },
-        },
-      },
-    });
-
+    const templates = await listWorkoutTemplates(ctx.userId, { tagSlugs });
     const serializedTemplates = templates.map(serializeTemplate);
 
     if (!search) {
