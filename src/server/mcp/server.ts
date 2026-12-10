@@ -1,8 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { parseComplexSubExercises } from "@/lib/complex-sub-exercises";
 import { listWorkoutTemplates } from "@/server/services/list-workouts-template";
+import { registerLogWorkout } from "./log-workout";
 
-export function createMcpServer(userId: string) {
+export function createMcpServer(userId: string, canLogWorkouts = false) {
   const server = new McpServer({ name: "bell-track", version: "1.0.0" });
 
   server.registerTool(
@@ -39,5 +40,6 @@ export function createMcpServer(userId: string) {
       };
     },
   );
+  if (canLogWorkouts) registerLogWorkout(server, userId);
   return server;
 }

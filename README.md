@@ -54,3 +54,27 @@ ON CONFLICT ("slug") DO UPDATE
 ```
 
 Running this in the Neon SQL editor (or via `psql`) restores the tag catalog without touching workouts.
+### Bell Track MCP workout logging
+
+The `/api/mcp` endpoint exposes `list_templates` to authenticated tokens.
+The server-side `BELL_TRACK_MCP_TOKEN_ACCOUNTS` JSON map uses SHA-256 token
+digests as keys. An existing string value remains read-only. To provision a
+dedicated logging token, use an object value for its digest:
+
+```json
+{
+  "<sha256-token-digest>": {
+    "userId": "<bell-track-account-id>",
+    "scopes": ["workouts:write"]
+  }
+}
+```
+
+Write-scoped tokens can call `log_workout` with a UUID `requestId`, a date and
+time with timezone, and exercises by exact catalog name. Reuse the same UUID
+when retrying the same workout. Omit unknown reps and weights. To provision
+logging separately from existing read tokens, put the logging token digest
+and its string account ID in `BELL_TRACK_MCP_WRITE_TOKEN_ACCOUNTS` instead.
+Keep the raw
+token in the client environment and refresh the deployment after changing
+the server secret.
