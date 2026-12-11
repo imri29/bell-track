@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { parseComplexSubExercises } from "@/lib/complex-sub-exercises";
 import { listWorkoutTemplates } from "@/server/services/list-workouts-template";
+import { registerListWorkoutHistory } from "./list-workout-history";
 import { registerLogWorkout } from "./log-workout";
 
 export function createMcpServer(userId: string, canLogWorkouts = false) {
@@ -40,6 +41,7 @@ export function createMcpServer(userId: string, canLogWorkouts = false) {
       };
     },
   );
+  registerListWorkoutHistory(server, userId);
   if (canLogWorkouts) registerLogWorkout(server, userId);
   return server;
 }
